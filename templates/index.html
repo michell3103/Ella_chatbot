@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ella - Water Billing Assistant</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #eef;
+      padding: 20px;
+    }
+
+    .chat-box {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .messages {
+      height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .message {
+      margin: 5px 0;
+      padding: 4px 6px;
+    }
+
+    .user {
+      text-align: right;
+      color: blue;
+    }
+
+    .bot {
+      text-align: left;
+      color: green;
+    }
+
+    input {
+      width: 80%;
+      padding: 8px;
+    }
+
+    button {
+      padding: 8px 10px;
+    }
+  </style>
+
+</head>
+<body>
+  <div class="chat-box">
+    <h2>Ella💧 - Water Billing Assistant</h2>
+    <div id="messages" class="messages"></div>
+    <input type="text" id="input" placeholder="Ask Ella..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+    let session = {}; // Track session between messages
+
+    async function sendMessage() {
+      const input = document.getElementById('input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMessage('user', text);
+      input.value = '';
+
+      try {
+        const res = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, session })
+        });
+
+        const data = await res.json();
+        session = data.session; // Update session from backend
+        appendMessage('bot', data.response);
+      } catch (err) {
+        appendMessage('bot', 'Error: could not reach Ella.');
+        console.error(err);
+      }
+    }
+
+    function appendMessage(role, text) {
+      const messages = document.getElementById('messages');
+      const msg = document.createElement('div');
+      msg.className = 'message ' + role;
+      msg.innerHTML = text; // Render HTML properly
+      messages.appendChild(msg);
+      messages.scrollTop = messages.scrollHeight;
+    }
+  </script>
+</body>
+</html>
